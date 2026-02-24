@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A1628">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Casos Campo">
+<title>Registro de Casos · Gestión Humana</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A1628;
+  --surface: #111E35;
+  --surface2: #162240;
+  --border: rgba(99,155,255,0.15);
+  --accent: #3B82F6;
+  --accent2: #60A5FA;
+  --green: #10B981;
+  --yellow: #F59E0B;
+  --red: #EF4444;
+  --text: #F0F4FF;
+  --muted: #6B7FA8;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 16px;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  flex-direction: column;
+  background: var(--bg);
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+.screen.active { display: flex; }
+
+/* ── NAV BAR ── */
+.navbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(10,22,40,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: none;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0 calc(10px + var(--safe-bottom));
+  z-index: 100;
+}
+.navbar.visible { display: flex; }
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 64px;
+}
+.nav-btn.active { color: var(--accent2); }
+.nav-btn .icon { font-size: 22px; }
+
+/* ── HEADER ── */
+.header {
+  padding: 56px 20px 24px;
+  background: linear-gradient(180deg, var(--surface) 0%, transparent 100%);
+}
+.header-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+.header h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.header h1 span { color: var(--accent2); }
+.header .sub { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 0 16px 12px;
+}
+.card-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 14px;
+  opacity: 0.7;
+}
+
+/* ── LOGIN SCREEN ── */
+#screen-login {
+  justify-content: center;
+  align-items: center;
+  padding: 32px 24px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.12) 0%, transparent 70%), var(--bg);
+}
+.login-logo {
+  margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.login-title { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+.login-sub { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 40px; }
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 400px;
+}
+.input-group { margin-bottom: 16px; }
+.input-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; display: block; letter-spacing: 0.5px; }
+select, input, textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: none; min-height: 100px; line-height: 1.5; }
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾';
+  position: absolute;
+  right: 16px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.sector-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(59,130,246,0.12);
+  border: 1px solid rgba(59,130,246,0.25);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px; font-weight: 600;
+  color: var(--accent2);
+  margin-top: 8px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sector-badge.visible { opacity: 1; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #1D4ED8);
+  color: white;
+  box-shadow: 0 8px 32px rgba(59,130,246,0.3);
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-secondary {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+.btn-sm {
+  padding: 10px 18px;
+  font-size: 14px;
+  width: auto;
+  border-radius: 10px;
+}
+.btn-danger {
+  background: rgba(239,68,68,0.12);
+  border: 1.5px solid rgba(239,68,68,0.3);
+  color: var(--red);
+}
+
+/* ── DASHBOARD ── */
+.counters-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin: 0 16px 16px;
+}
+.counter-card {
+  min-width: 0;
+}
+.counter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.counter-num {
+  font-size: 32px;
+  font-weight: 800;
+  font-family: var(--mono);
+  color: var(--accent2);
+  line-height: 1;
+}
+.counter-label { font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 16px 16px;
+}
+.action-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.action-card:active { transform: scale(0.96); border-color: var(--accent); }
+.action-card.primary { border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.08); }
+.action-icon { font-size: 32px; }
+.action-label { font-size: 14px; font-weight: 700; }
+.action-sub { font-size: 11px; color: var(--muted); }
+
+/* ── STATUS PILLS ── */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.pill-yellow { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: var(--yellow); }
+.pill-blue   { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: var(--accent2); }
+.pill-green  { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: var(--green); }
+
+/* ── FORM SCREEN ── */
+.form-header {
+  padding: 56px 20px 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.back-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px;
+  flex-shrink: 0;
+}
+.form-title { font-size: 20px; font-weight: 800; }
+
+.form-body { padding: 0 16px; }
+
+.image-upload {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.image-upload:active { border-color: var(--accent); }
+.image-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.image-upload .icon { font-size: 36px; margin-bottom: 8px; }
+.image-upload p { font-size: 13px; color: var(--muted); }
+.image-preview {
+  width: 100%; border-radius: 12px;
+  max-height: 200px; object-fit: cover;
+  display: none;
+}
+
+/* ── CASE LIST ── */
+.case-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 0 16px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.case-item:active { border-color: var(--accent); }
+.case-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.case-code { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--accent2); }
+.case-desc { font-size: 13px; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.case-meta { font-size: 11px; color: var(--muted); margin-top: 8px; display: flex; gap: 12px; }
+
+/* ── DETAIL SCREEN ── */
+.detail-field { margin-bottom: 16px; }
+.detail-field-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; text-transform: uppercase; }
+.detail-field-value { font-size: 15px; color: var(--text); line-height: 1.5; }
+.detail-img { width: 100%; border-radius: 12px; margin-bottom: 16px; }
+
+/* ── ADMIN SCREEN ── */
+.admin-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.filter-chip {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.2s;
+}
+.filter-chip.active { border-color: var(--accent); color: var(--accent2); background: rgba(59,130,246,0.1); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: calc(90px + var(--safe-bottom));
+  left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--green);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 40px;
+  font-size: 14px; font-weight: 700;
+  z-index: 999;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { background: var(--red); }
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align: center;
+  padding: 60px 32px;
+  color: var(--muted);
+}
+.empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty p { font-size: 14px; }
+
+/* ── SEARCH ── */
+.search-wrap { position: relative; margin: 0 16px 12px; }
+.search-wrap input { padding-left: 44px; }
+.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
+
+/* ANIMATIONS */
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.screen.active { animation: slideUp 0.3s ease both; }
+
+.divider { height: 1px; background: var(--border); margin: 16px 16px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SCREEN: LOGIN ═══════════════ -->
+<div class="screen active" id="screen-login">
+  <div class="login-logo" style="background:white; border-radius:16px; padding:10px; width:170px; height:auto; display:flex; align-items:center; justify-content:center;">
+    <img src="data:image/png;base64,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" alt="Verfrut" style="width:150px; height:auto;">
+  </div>
+  <div class="login-title">Gestión Humana</div>
+  <div class="login-sub">Registro de Incidencias en Campo</div>
+
+  <div class="login-card">
+    <div class="input-group">
+      <label class="input-label">¿QUIÉN ERES?</label>
+      <div class="select-wrap">
+        <select id="supervisor-select" onchange="onSupervisorChange()">
+          <option value="">— Selecciona tu nombre —</option>
+          <option value="Pool Tamayo Rodriguez|El Papayo / Limones">Pool Tamayo Rodriguez</option>
+          <option value="Alex Tineo Ramos|Olivares Bajos">Alex Tineo Ramos</option>
+          <option value="Alex Zapata Juarez|Aproa">Alex Zapata Juarez</option>
+          <option value="Flor Pulache Viera|Los Olivares">Flor Pulache Viera</option>
+          <option value="Yhanelly Luzon Venegas|Santa Rosa">Yhanelly Luzon Venegas</option>
+          <option value="Sergio Viera Giron|Algarrobos">Sergio Viera Giron</option>
+          <option value="Alexander Martinez Juarez|Punta Arenas">Alexander Martinez Juarez</option>
+          <option value="Elberth Castro Bayona|San Vicente">Elberth Castro Bayona</option>
+          <option value="Muriel Mechato|Varios">Muriel Mechato</option>
+        </select>
+      </div>
+      <div class="sector-badge" id="sector-badge">📍 <span id="sector-text"></span></div>
+    </div>
+    <button class="btn btn-primary" onclick="loginSupervisor()">Ingresar →</button>
+    <div style="margin: 16px 0; text-align:center; font-size:12px; color:var(--muted);">— o —</div>
+    <button class="btn btn-secondary" onclick="showAdminLogin()">Acceso Administrador</button>
+  </div>
+
+  <!-- Admin login sub-form -->
+  <div id="admin-login-form" style="display:none;width:100%;max-width:400px;margin-top:12px;">
+    <div class="login-card">
+      <div class="card-label">ADMINISTRADOR</div>
+      <div class="input-group">
+        <label class="input-label">SELECCIONA ADMINISTRADOR</label>
+        <div class="select-wrap">
+          <select id="admin-select">
+            <option value="">— Selecciona —</option>
+            <option value="joel">Joel Timoteo Gonza · Admin 01</option>
+            <option value="olga">Olga Vilela Ludeña · Admin 02</option>
+            <option value="jorge">Jorge Chávez Córdova · Admin 03</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">CONTRASEÑA</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginAdmin()">
+      </div>
+      <button class="btn btn-primary" onclick="loginAdmin()">Entrar como Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SCREEN: DASHBOARD ═══════════════ -->
+<div class="screen" id="screen-dashboard">
+  <div class="header">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div class="header-tag">Panel Principal</div>
+        <h1>Hola, <span id="dash-name">Supervisor</span> 👋</h1>
+        <div class="sub" id="dash-sector"></div>
+      </div>
+      <button onclick="logout()" style="margin-top:52px; padding:8px 14px; border-radius:10px; border:1.5px solid rgba(239,68,68,0.35); background:rgba(239,68,68,0.1); color:#EF4444; font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0;">🚪 Salir</button>
+    </div>
+  </div>
+
+  <div class="counters-grid">
+    <div class="counter-card">
+      <div class="counter-num" id="cnt-today">0</div>
+      <div class="counter-label">Hoy</div>
+    </div>
+    <div class="counter-card">
+      <div class="counter-num" id="cnt-month">0</div>
+      <div class="counter-label">Este mes</div>
+    </div>
+    <div class="counter-card">
+      <div class="counter-num" id="cnt-total">0</div>
+      <div class="counter-label">Total</div>
+    </div>
+  </div>
+
+  <div class="action-grid">
+    <div class="action-card primary" onclick="goTo('screen-form')">
+      <div class="action-icon">📝</div>
+      <div class="action-label">Registrar Caso</div>
+      <div class="action-sub">Nueva incidencia</div>
+    </div>
+    <div class="action-card" onclick="goTo('screen-mis-casos')">
+      <div class="action-icon">🔎</div>
+      <div class="action-label">Seguimiento</div>
+      <div class="action-sub">Ver mis casos</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Mensaje del día</div>
+    <p style="font-size:14px; color:var(--muted); line-height:1.6;">
+      "Registra la incidencia detectada el día de hoy con toda la información posible. Tu reporte es clave para mejorar el campo." 🌱
+    </p>
+  </div>
+
+  <div style="margin: 0 16px 8px; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase;">Últimas incidencias</div>
+  <div id="recent-list"></div>
+</div>
+
+<!-- ═══════════════ SCREEN: FORM ═══════════════ -->
+<div class="screen" id="screen-form">
+  <div class="form-header">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div>
+      <div class="form-title">Nueva Incidencia</div>
+      <div style="font-size:12px;color:var(--muted);" id="form-date-display"></div>
+    </div>
+  </div>
+
+  <div class="form-body">
+    <div class="input-group">
+      <label class="input-label">📍 RUTA / CÓDIGO *</label>
+      <input type="text" id="f-ruta" placeholder="Ej: Ruta Norte - Bloque 4 / R-001">
+    </div>
+    <div class="input-group">
+      <label class="input-label">🆔 CÓDIGO DE INCIDENCIA</label>
+      <input type="text" id="f-codigo" placeholder="Código automático" readonly style="cursor:pointer; opacity:0.7;" onclick="generateCode()">
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Se genera automáticamente</div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">🌱 SECTOR</label>
+      <input type="text" id="f-sector" readonly style="opacity:0.6;">
+    </div>
+    <div class="input-group">
+      <label class="input-label">🏷 CUARTEL / ÁREA *</label>
+      <input type="text" id="f-cuartel" placeholder="Ej: Cuartel 7B">
+    </div>
+    <div class="input-group">
+      <label class="input-label">👤 TIPO DE RESPONSABLE *</label>
+      <div class="select-wrap">
+        <select id="f-responsable" onchange="toggleNombreResponsable(this.value)">
+          <option value="">Selecciona el responsable...</option>
+          <option value="Supervisor">Supervisor</option>
+          <option value="Apoyo">Apoyo</option>
+          <option value="Jefe de Área">Jefe de Área</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-group" id="grupo-nombre-responsable" style="display:none;">
+      <label class="input-label" id="label-nombre-responsable">✍️ NOMBRE DEL RESPONSABLE *</label>
+      <input type="text" id="f-nombre-responsable" placeholder="Ej: Joel Timoteo Gonza">
+    </div>
+    <div class="input-group">
+      <label class="input-label">📝 DESCRIPCIÓN DEL CASO *</label>
+      <textarea id="f-descripcion" placeholder="Describe detalladamente la incidencia observada..."></textarea>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveCase()" style="margin-bottom:16px;">
+      ✅ Guardar Incidencia
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ SCREEN: MIS CASOS ═══════════════ -->
+<div class="screen" id="screen-mis-casos">
+  <div class="header">
+    <div class="header-tag">Seguimiento</div>
+    <h1>Mis <span>Casos</span></h1>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Buscar por código o descripción..." oninput="filterMyCases(this.value)">
+  </div>
+  <div id="my-cases-list"></div>
+  <div style="padding: 0 16px 24px;">
+    <button onclick="exportMyCases()" style="width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+      📥 Descargar mis registros (Excel)
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ SCREEN: DETAIL ═══════════════ -->
+<div class="screen" id="screen-detail">
+  <div class="form-header">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div>
+      <div class="form-title">Detalle del Caso</div>
+      <div style="font-size:12px;color:var(--muted);" id="detail-code"></div>
+    </div>
+  </div>
+  <div style="padding: 0 16px;" id="detail-content"></div>
+</div>
+
+<!-- ═══════════════ SCREEN: ADMIN ═══════════════ -->
+<div class="screen" id="screen-admin">
+  <div class="header">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div class="header-tag">Panel Administrador</div>
+        <h1>Todos los <span>Casos</span></h1>
+        <div class="sub" id="adm-username"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:52px;">
+        <button onclick="loadFromSheets()" style="padding:8px 12px; border-radius:10px; border:1.5px solid rgba(16,185,129,0.35); background:rgba(16,185,129,0.1); color:#10B981; font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer;">🔄 Actualizar</button>
+        <button onclick="logout()" style="padding:8px 12px; border-radius:10px; border:1.5px solid rgba(239,68,68,0.35); background:rgba(239,68,68,0.1); color:#EF4444; font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer;">🚪 Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contadores en 3 columnas -->
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:0 16px 14px;">
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 4px; text-align:center;">
+      <div style="font-size:26px; font-weight:800; color:var(--accent2);" id="adm-total">0</div>
+      <div style="font-size:10px; color:var(--muted); font-weight:600; margin-top:2px;">Total</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 4px; text-align:center;">
+      <div style="font-size:26px; font-weight:800; color:var(--yellow);" id="adm-pending">0</div>
+      <div style="font-size:10px; color:var(--yellow); font-weight:600; margin-top:2px;">Pendientes</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 4px; text-align:center;">
+      <div style="font-size:26px; font-weight:800; color:var(--green);" id="adm-closed">0</div>
+      <div style="font-size:10px; color:var(--green); font-weight:600; margin-top:2px;">Cerrados</div>
+    </div>
+  </div>
+
+  <!-- Filtros en grid 2x2 -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 16px 10px;">
+    <button class="filter-chip active" onclick="filterAdmin('TODOS',this)">Todos</button>
+    <button class="filter-chip" onclick="filterAdmin('PENDIENTE',this)">🟡 Pendiente</button>
+    <button class="filter-chip" onclick="filterAdmin('EN_PROCESO',this)">🔵 En Proceso</button>
+    <button class="filter-chip" onclick="filterAdmin('CERRADO',this)">🟢 Cerrado</button>
+  </div>
+
+  <!-- Filtro por supervisor -->
+  <div style="padding:0 16px 8px;">
+    <div class="select-wrap">
+      <select id="adm-supervisor-filter" onchange="filterAdminSupervisor(this.value)" style="font-size:13px; padding:10px 14px;">
+        <option value="">👤 Todos los supervisores</option>
+        <option value="Pool Tamayo Rodriguez">Pool Tamayo Rodriguez</option>
+        <option value="Alex Tineo Ramos">Alex Tineo Ramos</option>
+        <option value="Alex Zapata Juarez">Alex Zapata Juarez</option>
+        <option value="Flor Pulache Viera">Flor Pulache Viera</option>
+        <option value="Yhanelly Luzon Venegas">Yhanelly Luzon Venegas</option>
+        <option value="Sergio Viera Giron">Sergio Viera Giron</option>
+        <option value="Alexander Martinez Juarez">Alexander Martinez Juarez</option>
+        <option value="Elberth Castro Bayona">Elberth Castro Bayona</option>
+        <option value="Muriel Mechato">Muriel Mechato</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Buscador -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Buscar por supervisor, sector, código..." oninput="filterAdminSearch(this.value)">
+  </div>
+
+  <div id="admin-cases-list"></div>
+
+  <div style="padding:0 16px 24px;">
+    <button class="btn btn-secondary" onclick="exportExcel()">📊 Exportar Excel completo</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SCREEN: SHEETS GUIDE ═══════════════ -->
+<div class="screen" id="screen-sheets-guide">
+  <div class="form-header">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div>
+      <div class="form-title">Configurar Base de Datos</div>
+      <div style="font-size:12px;color:var(--muted);">Google Sheets · Datos compartidos</div>
+    </div>
+  </div>
+  <div style="padding: 0 16px;">
+
+    <div class="card" style="background:rgba(59,130,246,0.07); border-color:rgba(59,130,246,0.3); margin-bottom:16px;">
+      <div style="font-size:14px; font-weight:700; margin-bottom:8px;">¿Por qué Google Sheets?</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.7;">
+        Cada supervisor guarda en su celular. Para que el <strong style="color:var(--text);">administrador vea todos los registros</strong> desde cualquier dispositivo, necesitas una base de datos central gratuita. Google Sheets + Google Apps Script es la solución más simple y sin costo.
+      </div>
+    </div>
+
+    <div style="font-size:12px; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:12px;">PASOS DE CONFIGURACIÓN</div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;">1</div>
+        <div>
+          <div style="font-weight:700; font-size:14px; margin-bottom:4px;">Crear Google Sheet</div>
+          <div style="font-size:13px; color:var(--muted); line-height:1.6;">Ve a <strong style="color:var(--accent2);">sheets.google.com</strong> y crea una hoja nueva. Nómbrala <em>"Incidencias Campo"</em>. En la fila 1 agrega estas columnas:<br><br>
+          <span style="font-family:var(--mono); font-size:11px; color:var(--accent2); background:rgba(59,130,246,0.1); padding:6px 10px; border-radius:6px; display:block; line-height:1.8;">
+          id | supervisor | sector | ruta | codigo | cuartel | descripcion | fecha | hora | estado | respuesta | fechaRespuesta
+          </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;">2</div>
+        <div>
+          <div style="font-weight:700; font-size:14px; margin-bottom:4px;">Crear Apps Script (API)</div>
+          <div style="font-size:13px; color:var(--muted); line-height:1.6;">
+            En tu Google Sheet ve a <strong style="color:var(--text);">Extensiones → Apps Script</strong>. Borra el código existente y pega el siguiente:
+          </div>
+          <div style="font-family:var(--mono); font-size:11px; color:var(--accent2); background:rgba(10,22,40,0.8); border:1px solid var(--border); padding:12px; border-radius:8px; margin-top:8px; line-height:1.8; white-space:pre-wrap; word-break:break-all;">function doPost(e){
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheets()[0];
+  var d = JSON.parse(e.postData.contents);
+  sh.appendRow([d.id,d.supervisor,d.sector,
+    d.ruta,d.codigo,d.cuartel,d.descripcion,
+    d.fecha,d.hora,d.estado,d.respuesta||'',
+    d.fechaRespuesta||'']);
+  return ContentService.createTextOutput(
+    JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e){
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheets()[0];
+  var data = sh.getDataRange().getValues();
+  var headers = data[0];
+  var rows = data.slice(1).map(r=>{
+    var o={};
+    headers.forEach((h,i)=>o[h]=r[i]);
+    return o;
+  });
+  return ContentService.createTextOutput(
+    JSON.stringify(rows))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;">3</div>
+        <div>
+          <div style="font-weight:700; font-size:14px; margin-bottom:4px;">Publicar como Web App</div>
+          <div style="font-size:13px; color:var(--muted); line-height:1.6;">
+            En Apps Script: <strong style="color:var(--text);">Implementar → Nueva implementación → Aplicación web</strong>.<br>
+            • Ejecutar como: <strong style="color:var(--text);">Yo</strong><br>
+            • Acceso: <strong style="color:var(--text);">Cualquier persona</strong><br>
+            Copia la URL que te genera (empieza con <em>script.google.com/macros/...</em>)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;">4</div>
+        <div>
+          <div style="font-weight:700; font-size:14px; margin-bottom:4px;">Pegar la URL aquí</div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:8px; line-height:1.6;">Una vez que tengas tu URL del Apps Script, pégala aquí para activar la sincronización:</div>
+          <input type="text" id="sheets-url-input" placeholder="https://script.google.com/macros/s/..." style="font-size:12px; margin-bottom:8px;">
+          <button class="btn btn-primary" onclick="saveSheetsUrl()" style="font-size:14px; padding:12px;">
+            ✅ Activar sincronización
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(16,185,129,0.06); border-color:rgba(16,185,129,0.2); margin-bottom:24px;" id="sheets-status-card">
+      <div style="font-size:13px; color:var(--muted);" id="sheets-status-text">
+        Estado: <strong style="color:var(--yellow);">Sin configurar</strong> — Los datos se guardan solo localmente.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<div class="navbar" id="navbar">
+  <button class="nav-btn active" id="nav-home" onclick="goNav('dashboard')">
+    <span class="icon">🏠</span>Inicio
+  </button>
+  <button class="nav-btn" id="nav-casos" onclick="goNav('mis-casos')">
+    <span class="icon">📋</span>Mis Casos
+  </button>
+  <button class="nav-btn" id="nav-nuevo" onclick="goNav('form')">
+    <span class="icon">➕</span>Nuevo
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let state = {
+  user: null,       // { name, sector, role }
+  cases: [],        // all cases
+  currentCase: null,
+  adminFilter: 'TODOS',
+  adminSearch: '',
+  screenHistory: ['screen-login'],
+  imageData: null,
+};
+
+const ADMINS = {
+  'joel':  { name: 'Joel Timoteo Gonza',  role: 'Administrador 01', password: 'Joel2025' },
+  'olga':  { name: 'Olga Vilela Ludeña',  role: 'Administrador 02', password: 'Olga2025' },
+  'jorge': { name: 'Jorge Chávez Córdova', role: 'Administrador 03', password: 'Jorge2025' },
+};
+
+const SUPERVISORS = {
+  'Pool Tamayo Rodriguez': 'El Papayo / Limones',
+  'Alex Tineo Ramos': 'Olivares Bajos',
+  'Alex Zapata Juarez': 'Aproa',
+  'Flor Pulache Viera': 'Los Olivares',
+  'Yhanelly Luzon Venegas': 'Santa Rosa',
+  'Sergio Viera Giron': 'Algarrobos',
+  'Alexander Martinez Juarez': 'Punta Arenas',
+  'Elberth Castro Bayona': 'San Vicente',
+  'Muriel Mechato': 'Varios',
+};
+
+// ══════════════════════════════════════════════
+//  GOOGLE SHEETS INTEGRATION
+// ══════════════════════════════════════════════
+let SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyo0WlmvjTwDUj48HYmdRfN4EymSPWaR74jJVQ_vjQtIIMMvsl-HzryzJ8KW0COv1Mi/exec';
+
+function saveSheetsUrl() {
+  const url = document.getElementById('sheets-url-input').value.trim();
+  if (!url.startsWith('https://script.google.com')) {
+    showToast('URL inválida. Debe empezar con script.google.com', true); return;
+  }
+  SHEETS_URL = url;
+  localStorage.setItem('gh_sheets_url', url);
+  updateSheetsStatus();
+  showToast('✅ Sincronización activada');
+  // Try to load from sheets right away
+  loadFromSheets();
+}
+
+function updateSheetsStatus() {
+  const el = document.getElementById('sheets-status-text');
+  const inp = document.getElementById('sheets-url-input');
+  if (!el) return;
+  if (SHEETS_URL) {
+    el.innerHTML = 'Estado: <strong style="color:var(--green);">✅ Conectado</strong> — Datos sincronizados con Google Sheets.';
+    if (inp) inp.value = SHEETS_URL;
+  } else {
+    el.innerHTML = 'Estado: <strong style="color:var(--yellow);">Sin configurar</strong> — Los datos se guardan solo localmente.';
+  }
+}
+
+function showSheetsGuide() {
+  updateSheetsStatus();
+  if (document.getElementById('sheets-url-input') && SHEETS_URL) {
+    document.getElementById('sheets-url-input').value = SHEETS_URL;
+  }
+  goTo('screen-sheets-guide');
+}
+
+function saveToSheets(caseObj) {
+  if (!SHEETS_URL) return;
+  try {
+    const encoded = encodeURIComponent(JSON.stringify(caseObj));
+    const url = SHEETS_URL + '?action=save&data=' + encoded;
+    // Use image trick - bypasses CORS completely
+    const img = new Image();
+    img.src = url;
+    img.onerror = () => {}; // silence error, data was sent
+    img.onload = () => {};
+    console.log('Sent to Sheets via img');
+  } catch(e) {
+    console.log('Sheets sync error:', e);
+  }
+}
+
+async function loadFromSheets() {
+  if (!SHEETS_URL) { renderAdminCases(); return; }
+  showToast('⏳ Cargando registros...');
+  // Try JSONP first
+  const cbName = 'cbAdmin_' + Date.now();
+  let loaded = false;
+  window[cbName] = function(data) {
+    loaded = true;
+    delete window[cbName];
+    if (Array.isArray(data) && data.length > 0) {
+      mergeAndRender(data);
+    } else {
+      showToast('Sin registros en Sheets');
+      renderAdminCases();
+    }
+  };
+  const s = document.createElement('script');
+  s.src = SHEETS_URL + '?callback=' + cbName + '&nocache=' + Date.now();
+  s.onerror = () => { delete window[cbName]; tryFetchAdmin(); };
+  document.head.appendChild(s);
+  setTimeout(() => {
+    if (!loaded && window[cbName]) { delete window[cbName]; tryFetchAdmin(); }
+  }, 5000);
+}
+
+async function tryFetchAdmin() {
+  try {
+    const r = await fetch(SHEETS_URL + '?nocache=' + Date.now(), {mode:'cors'});
+    const data = await r.json();
+    if (Array.isArray(data) && data.length > 0) {
+      mergeAndRender(data);
+    } else {
+      showToast('📱 Mostrando datos locales');
+      renderAdminCases();
+    }
+  } catch(e) {
+    showToast('📱 Mostrando datos locales');
+    renderAdminCases();
+  }
+}
+
+function mergeAndRender(data) {
+  const sheetsIds = new Set(data.map(c => String(c.id)));
+  const localOnly = state.cases.filter(c => !sheetsIds.has(String(c.id)));
+  const normalized = data.map(c => ({
+    id: c.id || Date.now(),
+    supervisor: String(c.supervisor || ''),
+    sector: String(c.sector || ''),
+    ruta: String(c.ruta || ''),
+    codigo: String(c.codigo || ''),
+    cuartel: String(c.cuartel || ''),
+    descripcion: String(c.descripcion || ''),
+    imagen: null,
+    imagenLocal: null,
+    fecha: String(c.fecha || ''),
+    hora: String(c.hora || ''),
+    estado: String(c.estado || 'PENDIENTE'),
+    respuesta: String(c.respuesta || ''),
+    fechaRespuesta: String(c.fechaRespuesta || ''),
+  }));
+  state.cases = [...normalized, ...localOnly];
+  saveData();
+  renderAdminCases();
+  showToast('✅ ' + normalized.length + ' registros cargados');
+}
+
+// ══════════════════════════════════════════════
+//  SUPERVISOR FILTER FOR ADMIN
+// ══════════════════════════════════════════════
+let adminSupervisorFilter = '';
+function filterAdminSupervisor(val) {
+  adminSupervisorFilter = val;
+  renderAdminCases();
+}
+
+// Load from localStorage
+function loadData() {
+  const saved = localStorage.getItem('gh_cases');
+  if (saved) state.cases = JSON.parse(saved);
+}
+function saveData() {
+  localStorage.setItem('gh_cases', JSON.stringify(state.cases));
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+function goTo(screenId) {
+  const id = screenId.replace('screen-','');
+  state.screenHistory.push('screen-' + id);
+  showScreen(id);
+  updateNav(id);
+}
+function goBack() {
+  if (state.screenHistory.length > 1) {
+    state.screenHistory.pop();
+    const prev = state.screenHistory[state.screenHistory.length - 1];
+    showScreen(prev.replace('screen-',''));
+    updateNav(prev.replace('screen-',''));
+  }
+}
+function goNav(id) {
+  state.screenHistory = ['screen-login', 'screen-' + id];
+  showScreen(id);
+  updateNav(id);
+  if (id === 'dashboard') refreshDashboard();
+  if (id === 'mis-casos') renderMyCases(state.cases);
+  if (id === 'admin') renderAdminCases();
+}
+function updateNav(id) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (id === 'dashboard') document.getElementById('nav-home')?.classList.add('active');
+  if (id === 'mis-casos') document.getElementById('nav-casos')?.classList.add('active');
+  if (id === 'form') document.getElementById('nav-nuevo')?.classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function onSupervisorChange() {
+  const val = document.getElementById('supervisor-select').value;
+  if (!val) { document.getElementById('sector-badge').classList.remove('visible'); return; }
+  const [,sector] = val.split('|');
+  document.getElementById('sector-text').textContent = sector;
+  document.getElementById('sector-badge').classList.add('visible');
+}
+function loginSupervisor() {
+  const val = document.getElementById('supervisor-select').value;
+  if (!val) { showToast('Selecciona tu nombre', true); return; }
+  const [name, sector] = val.split('|');
+  state.user = { name, sector, role: 'supervisor' };
+  afterLogin();
+}
+function showAdminLogin() {
+  const f = document.getElementById('admin-login-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+function loginAdmin() {
+  const key = document.getElementById('admin-select').value;
+  const pass = document.getElementById('admin-pass').value;
+  if (!key) { showToast('Selecciona un administrador', true); return; }
+  const admin = ADMINS[key];
+  if (pass !== admin.password) { showToast('Contraseña incorrecta', true); return; }
+  state.user = { name: admin.name, sector: admin.role, role: 'admin' };
+  document.getElementById('navbar').classList.add('visible');
+  // Replace nav for admin
+  document.getElementById('navbar').innerHTML = `
+    <button class="nav-btn active" id="nav-home" onclick="adminGoPanel()">
+      <span class="icon">📊</span>Panel
+    </button>
+    <button class="nav-btn" id="nav-casos" onclick="adminGoCasos()">
+      <span class="icon">📋</span>Casos
+    </button>
+  `;
+  renderAdminCases();
+  goTo('screen-admin');
+}
+function afterLogin() {
+  document.getElementById('navbar').classList.add('visible');
+  refreshDashboard();
+  goTo('screen-dashboard');
+  // Auto-load cases from Sheets for this supervisor
+  loadCasesForSupervisor();
+}
+
+function processSheetData(data) {
+  if (!state.user || !Array.isArray(data)) return;
+  const userName = state.user.name.trim().toLowerCase();
+  const mySheetsCases = data.filter(c =>
+    String(c.supervisor||'').trim().toLowerCase() === userName
+  );
+  console.log('Sheets total:', data.length, 'Mine:', mySheetsCases.length, 'User:', state.user.name);
+  if (mySheetsCases.length === 0) return;
+  const sheetsIds = new Set(mySheetsCases.map(c => String(c.id)));
+  const otherLocal = state.cases.filter(c =>
+    String(c.supervisor||'').trim().toLowerCase() !== userName
+  );
+  const localOnly = state.cases.filter(c =>
+    String(c.supervisor||'').trim().toLowerCase() === userName &&
+    !sheetsIds.has(String(c.id))
+  );
+  const normalized = mySheetsCases.map(c => ({
+    id: c.id || Date.now(),
+    supervisor: String(c.supervisor||'').trim(),
+    sector: String(c.sector||'').trim(),
+    ruta: String(c.ruta||'').trim(),
+    codigo: String(c.codigo||'').trim(),
+    cuartel: String(c.cuartel||'').trim(),
+    responsable: String(c.responsable||'').trim(),
+    nombreResponsable: String(c.nombreResponsable||'').trim(),
+    descripcion: String(c.descripcion||'').trim(),
+    fecha: String(c.fecha||'').trim(),
+    hora: String(c.hora||'').trim(),
+    estado: String(c.estado||'PENDIENTE').trim(),
+    respuesta: String(c.respuesta||'').trim(),
+    fechaRespuesta: String(c.fechaRespuesta||'').trim(),
+    respuestaUsuario: String(c.respuestaUsuario||'').trim(),
+    fechaRespuestaUsuario: String(c.fechaRespuestaUsuario||'').trim(),
+    sugerenciaAdmin: String(c.sugerenciaAdmin||'').trim(),
+  }));
+  state.cases = [...otherLocal, ...normalized, ...localOnly];
+  saveData();
+  refreshDashboard();
+  showToast('✅ ' + mySheetsCases.length + ' casos cargados');
+}
+
+function loadCasesForSupervisor() {
+  if (!SHEETS_URL || !state.user) return;
+  // Try multiple methods to load data
+  // Method 1: JSONP
+  const cbName = 'cb_' + Date.now();
+  let loaded = false;
+  window[cbName] = function(data) {
+    loaded = true;
+    processSheetData(data);
+    delete window[cbName];
+  };
+  const s = document.createElement('script');
+  s.src = SHEETS_URL + '?callback=' + cbName + '&nocache=' + Date.now();
+  s.onerror = () => {
+    delete window[cbName];
+    // Method 2: fetch with no-cors fallback - won't get data but won't error
+    console.log('JSONP failed, trying fetch...');
+    tryFetchLoad();
+  };
+  document.head.appendChild(s);
+  // If JSONP doesn't respond in 5s, try fetch
+  setTimeout(() => {
+    if (!loaded && window[cbName]) {
+      delete window[cbName];
+      tryFetchLoad();
+    }
+  }, 5000);
+}
+
+async function tryFetchLoad() {
+  if (!SHEETS_URL || !state.user) return;
+  try {
+    const r = await fetch(SHEETS_URL + '?nocache=' + Date.now(), {mode:'cors'});
+    const data = await r.json();
+    processSheetData(data);
+  } catch(e) {
+    console.log('Fetch also failed:', e.message);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function refreshDashboard() {
+  if (!state.user) return;
+  document.getElementById('dash-name').textContent = state.user.name.split(' ')[0];
+  document.getElementById('dash-sector').textContent = '📍 ' + state.user.sector;
+
+  const today = new Date().toISOString().split('T')[0];
+  const month = today.slice(0, 7);
+  const mine = state.cases.filter(c => c.supervisor === state.user.name);
+
+  document.getElementById('cnt-today').textContent = mine.filter(c => c.fecha === today).length;
+  document.getElementById('cnt-month').textContent = mine.filter(c => c.fecha.startsWith(month)).length;
+  document.getElementById('cnt-total').textContent = mine.length;
+
+  const recent = mine.slice(-3).reverse();
+  const el = document.getElementById('recent-list');
+  if (recent.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="icon">📭</div><p>Aún no hay incidencias registradas</p></div>`;
+  } else {
+    el.innerHTML = recent.map(c => caseItemHTML(c)).join('');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  CASE FORM
+// ══════════════════════════════════════════════
+function generateCode() {
+  const now = new Date();
+  const code = 'INC-' + now.getFullYear() + '-' + String(state.cases.length + 1).padStart(4,'0');
+  document.getElementById('f-codigo').value = code;
+}
+function previewImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.imageData = ev.target.result;
+    document.getElementById('img-preview').src = ev.target.result;
+    document.getElementById('img-preview').style.display = 'block';
+    document.getElementById('img-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+function openForm() {
+  // Reset form
+  ['f-ruta','f-codigo','f-cuartel','f-descripcion'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-sector').value = state.user.sector;
+  const resp = document.getElementById('f-responsable');
+  if (resp) resp.value = '';
+  const nombreResp = document.getElementById('f-nombre-responsable');
+  if (nombreResp) nombreResp.value = '';
+  const grupoNombre = document.getElementById('grupo-nombre-responsable');
+  if (grupoNombre) grupoNombre.style.display = 'none';
+  state.imageData = null;
+  const prev = document.getElementById('img-preview');
+  if (prev) prev.style.display = 'none';
+  document.getElementById('img-placeholder').style.display = 'block';
+  state.imageData = null;
+  generateCode();
+  const now = new Date();
+  document.getElementById('form-date-display').textContent =
+    now.toLocaleDateString('es-PE', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+}
+function saveCase() {
+  const ruta = document.getElementById('f-ruta').value.trim();
+  const cuartel = document.getElementById('f-cuartel').value.trim();
+  const desc = document.getElementById('f-descripcion').value.trim();
+  const responsable = document.getElementById('f-responsable').value;
+  const nombreResponsable = document.getElementById('f-nombre-responsable')?.value.trim() || '';
+
+  if (!ruta || !cuartel || !desc || !responsable) {
+    showToast('⚠️ Completa todos los campos obligatorios (*)', true);
+    return;
+  }
+  if (responsable && !nombreResponsable) {
+    showToast('⚠️ Escribe el nombre del responsable', true);
+    return;
+  }
+
+  // Auto-generate code if empty
+  const codigoEl = document.getElementById('f-codigo');
+  if (!codigoEl.value) generateCode();
+  const codigo = codigoEl.value;
+
+  const now = new Date();
+  const c = {
+    id: Date.now(),
+    supervisor: state.user.name,
+    sector: state.user.sector,
+    ruta, codigo, cuartel,
+    responsable,
+    nombreResponsable,
+    descripcion: desc,
+    imagen: null,
+    imagenLocal: null,
+    fecha: now.toISOString().split('T')[0],
+    hora: now.toTimeString().slice(0,5),
+    estado: 'PENDIENTE',
+    respuesta: '',
+    fechaRespuesta: '',
+  };
+
+  state.cases.push(c);
+  saveData();
+  saveToSheets(c);
+  showSuccessModal(c.codigo);
+  refreshDashboard();
+}
+
+function showSuccessModal(codigo) {
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;';
+  modal.innerHTML = `
+    <div style="background:var(--surface);border:1px solid rgba(16,185,129,0.4);border-radius:20px;padding:28px 24px;text-align:center;max-width:320px;width:100%;">
+      <div style="font-size:52px;margin-bottom:12px;">✅</div>
+      <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px;">¡Incidencia Registrada!</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Código: <strong style="color:var(--accent2);font-family:var(--mono);">${codigo}</strong></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6;">Tu caso fue registrado correctamente y está <strong style="color:var(--yellow);">PENDIENTE</strong>. El administrador revisará y responderá pronto.</div>
+      <button onclick="this.closest('[style*=fixed]').remove(); goTo('screen-dashboard');" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);color:white;border:none;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;">Aceptar</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+// ══════════════════════════════════════════════
+//  CASE LIST
+// ══════════════════════════════════════════════
+function caseItemHTML(c, adminMode = false) {
+  const pill = statusPill(c.estado);
+  return `<div class="case-item" onclick="${adminMode ? 'openAdminDetail' : 'openDetail'}(${c.id})">
+    <div class="case-top">
+      <span class="case-code">#${c.codigo}</span>
+      ${pill}
+    </div>
+    <div class="case-desc">${c.descripcion}</div>
+    <div class="case-meta">
+      <span>📅 ${c.fecha} ${c.hora}</span>
+      ${adminMode ? `<span>🧑‍💼 ${c.supervisor}</span>` : ''}
+      ${c.responsable ? `<span>👤 ${c.responsable}${c.nombreResponsable ? ': ' + c.nombreResponsable : ''}</span>` : ''}
+      <span>📍 ${c.sector}</span>
+    </div>
+  </div>`;
+}
+function statusPill(estado) {
+  if (estado === 'PENDIENTE') return `<span class="pill pill-yellow">🟡 Pendiente</span>`;
+  if (estado === 'EN_PROCESO') return `<span class="pill pill-blue">🔵 En Proceso</span>`;
+  if (estado === 'CERRADO')    return `<span class="pill pill-green">🟢 Cerrado</span>`;
+  return '';
+}
+function renderMyCases(list) {
+  const mine = list.filter(c => c.supervisor === state.user?.name);
+  const el = document.getElementById('my-cases-list');
+  
+  // Show alert for pending cases without admin response
+  const sinRespuesta = mine.filter(c => !c.respuesta || c.respuesta.trim() === '');
+  let alertHTML = '';
+  if (sinRespuesta.length > 0) {
+    const nombre = state.user.name.split(' ')[0];
+    const codigos = sinRespuesta.map(c => c.codigo).join(', ');
+    alertHTML = `
+      <div style="margin:0 16px 16px; background:rgba(245,158,11,0.08); border:1.5px solid rgba(245,158,11,0.4); border-radius:14px; padding:16px;">
+        <div style="display:flex; gap:10px; align-items:flex-start;">
+          <div style="font-size:24px;">⚠️</div>
+          <div>
+            <div style="font-size:14px; font-weight:700; color:var(--yellow); margin-bottom:6px;">${nombre}, tienes ${sinRespuesta.length} caso${sinRespuesta.length>1?'s':''} sin respuesta del administrador</div>
+            <div style="font-size:12px; color:var(--muted); line-height:1.6;">Los siguientes casos aún no tienen respuesta:<br><strong style="color:var(--text); font-family:var(--mono); font-size:11px;">${codigos}</strong></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (mine.length === 0) {
+    el.innerHTML = alertHTML + `<div class="empty"><div class="icon">📭</div><p>No tienes casos registrados aún</p></div>`;
+  } else {
+    // Sort by date descending (newest first)
+    const sorted = mine.slice().sort((a, b) => {
+      const da = new Date(a.fecha + 'T' + (a.hora||'00:00'));
+      const db = new Date(b.fecha + 'T' + (b.hora||'00:00'));
+      return db - da;
+    });
+    el.innerHTML = alertHTML + sorted.map(c => caseItemHTML(c)).join('');
+  }
+}
+function filterMyCases(q) {
+  const mine = state.cases.filter(c => c.supervisor === state.user?.name);
+  const filtered = q
+    ? mine.filter(c => c.codigo.toLowerCase().includes(q.toLowerCase()) || c.descripcion.toLowerCase().includes(q.toLowerCase()))
+    : mine;
+  document.getElementById('my-cases-list').innerHTML =
+    filtered.length === 0
+      ? `<div class="empty"><div class="icon">🔍</div><p>Sin resultados</p></div>`
+      : filtered.slice().reverse().map(c => caseItemHTML(c)).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CASE DETAIL (Supervisor)
+// ══════════════════════════════════════════════
+function openDetail(id) {
+  const c = state.cases.find(x => x.id === id);
+  if (!c) return;
+  state.currentCase = c;
+  document.getElementById('detail-code').textContent = '#' + c.codigo;
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-field"><div class="detail-field-label">Estado</div><div>${statusPill(c.estado)}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Supervisor</div><div class="detail-field-value">${c.supervisor}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Sector</div><div class="detail-field-value">${c.sector}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Ruta / Código</div><div class="detail-field-value">${c.ruta}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Cuartel / Área</div><div class="detail-field-value">${c.cuartel}</div></div>
+    ${c.responsable ? `<div class="detail-field"><div class="detail-field-label">Responsable</div><div class="detail-field-value">${c.responsable}${c.nombreResponsable ? ': ' + c.nombreResponsable : ''}</div></div>` : ''}
+    <div class="detail-field"><div class="detail-field-label">Descripción</div><div class="detail-field-value">${c.descripcion}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Fecha y Hora</div><div class="detail-field-value">${c.fecha} a las ${c.hora}</div></div>
+    
+    <div class="divider"></div>
+
+    ${c.respuestaUsuario ? `
+      <div class="detail-field">
+        <div class="detail-field-label" style="color:var(--accent2)">✍️ Respuesta ingresada por supervisor</div>
+        <div class="detail-field-value">${c.respuestaUsuario}</div>
+      </div>
+      <button onclick="editRespuestaUsuario(${c.id})" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--font);font-size:12px;cursor:pointer;margin-bottom:12px;">✏️ Editar respuesta</button>
+    ` : `
+      <div style="background:rgba(245,158,11,0.08);border:1.5px solid rgba(245,158,11,0.3);border-radius:14px;padding:16px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:8px;">⚠️ Pendiente tu respuesta</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Habla con el administrador y registra aquí su respuesta:</div>
+        <textarea id="inp-respuesta-usuario" placeholder="Escribe la respuesta que te dio el administrador..." style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;resize:none;height:90px;box-sizing:border-box;"></textarea>
+        <button onclick="saveRespuestaUsuario(${c.id})" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;background:var(--accent);color:white;border:none;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;">💾 Guardar respuesta</button>
+      </div>
+    `}
+
+    ${c.sugerenciaAdmin ? `
+      <div class="detail-field">
+        <div class="detail-field-label" style="color:var(--green)">💬 Sugerencia / Corrección del Administrador</div>
+        <div class="detail-field-value" style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px;">${c.sugerenciaAdmin}</div>
+      </div>
+    ` : ''}
+
+    ${c.respuesta ? `
+      <div class="detail-field">
+        <div class="detail-field-label" style="color:var(--green)">✅ Resolución del Administrador</div>
+        <div class="detail-field-value">${c.respuesta}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">${c.fechaRespuesta}</div>
+      </div>
+    ` : ''}
+  `;
+  goTo('screen-detail');
+}
+
+function saveRespuestaUsuario(id) {
+  const texto = document.getElementById('inp-respuesta-usuario')?.value.trim();
+  if (!texto) { showToast('⚠️ Escribe la respuesta primero', true); return; }
+  const c = state.cases.find(x => x.id === id);
+  if (!c) return;
+  c.respuestaUsuario = texto;
+  c.fechaRespuestaUsuario = new Date().toISOString().split('T')[0];
+  c.estado = 'EN_PROCESO'; // Cambia a EN PROCESO cuando supervisor agrega respuesta
+  saveData();
+  // Force sync to sheets
+  const encoded = encodeURIComponent(JSON.stringify(c));
+  const url = SHEETS_URL + '?action=save&data=' + encoded;
+  const img = new Image();
+  img.src = url;
+  showToast('✅ Respuesta guardada — Estado: EN PROCESO');
+  setTimeout(() => openDetail(id), 1200);
+}
+
+function editRespuestaUsuario(id) {
+  const c = state.cases.find(x => x.id === id);
+  if (!c) return;
+  c.respuestaUsuario = '';
+  saveData();
+  openDetail(id);
+}
+
+// ══════════════════════════════════════════════
+//  ADMIN PANEL
+// ══════════════════════════════════════════════
+function renderAdminCases() {
+  if (state.user) {
+    const el = document.getElementById('adm-username');
+    if (el) el.textContent = state.user.name + ' · ' + state.user.sector;
+  }
+  let all = state.cases;
+  // If supervisor filter active, update counters for that supervisor
+  const baseForCounters = adminSupervisorFilter ? all.filter(c => c.supervisor === adminSupervisorFilter) : all;
+  document.getElementById('adm-total').textContent = baseForCounters.length;
+  document.getElementById('adm-pending').textContent = baseForCounters.filter(c=>!c.estado||c.estado==='PENDIENTE').length;
+  document.getElementById('adm-closed').textContent = baseForCounters.filter(c=>c.estado==='CERRADO').length;
+
+  let filtered = state.adminFilter === 'TODOS' ? all : all.filter(c => c.estado === state.adminFilter);
+  if (adminSupervisorFilter) {
+    filtered = filtered.filter(c => c.supervisor === adminSupervisorFilter);
+  }
+  if (state.adminSearch) {
+    const q = state.adminSearch;
+    filtered = filtered.filter(c =>
+      (c.codigo && c.codigo.toLowerCase().includes(q)) ||
+      (c.supervisor && c.supervisor.toLowerCase().includes(q)) ||
+      (c.sector && c.sector.toLowerCase().includes(q)) ||
+      (c.descripcion && c.descripcion.toLowerCase().includes(q)) ||
+      (c.ruta && c.ruta.toLowerCase().includes(q)) ||
+      (c.cuartel && c.cuartel.toLowerCase().includes(q)) ||
+      (c.responsable && c.responsable.toLowerCase().includes(q))
+    );
+  }
+  const el = document.getElementById('admin-cases-list');
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="icon">📭</div><p>Sin casos para mostrar</p></div>`;
+  } else {
+    el.innerHTML = filtered.slice().reverse().map(c => caseItemHTML(c, true)).join('');
+  }
+}
+function toggleNombreResponsable(val) {
+  const grupo = document.getElementById('grupo-nombre-responsable');
+  const label = document.getElementById('label-nombre-responsable');
+  if (val) {
+    grupo.style.display = 'block';
+    label.textContent = '✍️ NOMBRE DEL ' + val.toUpperCase() + ' *';
+    document.getElementById('f-nombre-responsable').placeholder = 'Ej: Joel Timoteo Gonza';
+    document.getElementById('f-nombre-responsable').focus();
+  } else {
+    grupo.style.display = 'none';
+    document.getElementById('f-nombre-responsable').value = '';
+  }
+}
+
+function adminGoPanel() {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-home').classList.add('active');
+  // Scroll to top of admin screen
+  document.getElementById('screen-admin').scrollTop = 0;
+  // Reset filters
+  adminSupervisorFilter = '';
+  state.adminFilter = 'TODOS';
+  state.adminSearch = '';
+  const supSel = document.getElementById('adm-supervisor-filter');
+  if (supSel) supSel.value = '';
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-chip').classList.add('active');
+  renderAdminCases();
+}
+
+function adminGoCasos() {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-casos').classList.add('active');
+  renderAdminCases();
+  setTimeout(() => {
+    const list = document.getElementById('admin-cases-list');
+    if (list) list.scrollIntoView({behavior: 'smooth'});
+  }, 100);
+}
+
+function filterAdmin(status, btn) {
+  state.adminFilter = status;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdminCases();
+}
+function filterAdminSearch(q) {
+  state.adminSearch = q.trim().toLowerCase();
+  renderAdminCases();
+}
+function openAdminDetail(id) {
+  const c = state.cases.find(x => x.id === id);
+  if (!c) return;
+  state.currentCase = c;
+  document.getElementById('adm-detail-code').textContent = '#' + c.codigo;
+  document.getElementById('adm-detail-content').innerHTML = `
+    ${(c.imagen||c.imagenLocal) ? `<img src="${c.imagen||c.imagenLocal}" class="detail-img">` : ''}
+    <div class="detail-field"><div class="detail-field-label">Supervisor</div><div class="detail-field-value">${c.supervisor}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Sector / Ruta</div><div class="detail-field-value">${c.sector} · ${c.ruta}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Cuartel</div><div class="detail-field-value">${c.cuartel}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Descripción</div><div class="detail-field-value">${c.descripcion}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Fecha</div><div class="detail-field-value">${c.fecha} ${c.hora}</div></div>
+    ${c.respuesta ? `<div class="detail-field"><div class="detail-field-label" style="color:var(--green)">Respuesta previa</div><div class="detail-field-value">${c.respuesta}</div></div>` : ''}
+  `;
+  document.getElementById('adm-detail-content').innerHTML += `
+    ${c.respuestaUsuario ? `
+      <div class="divider"></div>
+      <div class="detail-field">
+        <div class="detail-field-label" style="color:var(--accent2)">✍️ Respuesta del Supervisor</div>
+        <div class="detail-field-value" style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:10px;padding:10px;">${c.respuestaUsuario}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">${c.fechaRespuestaUsuario||''}</div>
+      </div>
+    ` : '<div class="detail-field"><div class="detail-field-label" style="color:var(--yellow)">⚠️ Supervisor aún no ha ingresado respuesta</div></div>'}
+  `;
+  document.getElementById('adm-response-form').innerHTML = `
+    <div class="divider"></div>
+    <div class="card-label" style="margin-bottom:12px;">GESTIONAR INCIDENCIA</div>
+    <div class="input-group">
+      <label class="input-label">CAMBIAR ESTADO</label>
+      <div class="select-wrap">
+        <select id="adm-estado">
+          <option value="PENDIENTE" ${c.estado==='PENDIENTE'?'selected':''}>🟡 Pendiente</option>
+          <option value="EN_PROCESO" ${c.estado==='EN_PROCESO'?'selected':''}>🔵 En Proceso</option>
+          <option value="CERRADO" ${c.estado==='CERRADO'?'selected':''}>🟢 Cerrado</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">✍️ SUGERENCIA O CORRECCIÓN AL SUPERVISOR</label>
+      <textarea id="adm-sugerencia" placeholder="Escribe tu sugerencia o corrección según la respuesta del supervisor...">${c.sugerenciaAdmin||''}</textarea>
+    </div>
+    <div class="input-group">
+      <label class="input-label">✅ RESOLUCIÓN FINAL</label>
+      <textarea id="adm-respuesta" placeholder="Resolución final del caso...">${c.respuesta||''}</textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveAdminResponse(${id})" style="margin-bottom:8px;">💾 Guardar</button>
+  `;
+  goTo('screen-admin-detail');
+}
+function saveAdminResponse(id) {
+  const idx = state.cases.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  state.cases[idx].estado = document.getElementById('adm-estado').value;
+  state.cases[idx].respuesta = document.getElementById('adm-respuesta').value;
+  state.cases[idx].sugerenciaAdmin = document.getElementById('adm-sugerencia')?.value || '';
+  state.cases[idx].fechaRespuesta = new Date().toLocaleString('es-PE');
+  saveData();
+  // Force sync with image trick
+  const c = state.cases[idx];
+  const encoded = encodeURIComponent(JSON.stringify(c));
+  const url = SHEETS_URL + '?action=save&data=' + encoded;
+  const img = new Image();
+  img.src = url;
+  showToast('✅ Guardado correctamente');
+  setTimeout(() => { goBack(); renderAdminCases(); }, 1000);
+}
+
+// ══════════════════════════════════════════════
+//  EXPORT EXCEL (CSV compatible)
+// ══════════════════════════════════════════════
+function exportMyCases() {
+  const mine = state.cases.filter(c => c.supervisor === state.user?.name);
+  if (mine.length === 0) { showToast('No tienes casos registrados', true); return; }
+  
+  const sorted = mine.slice().sort((a,b) => {
+    const da = new Date(a.fecha + 'T' + (a.hora||'00:00'));
+    const db = new Date(b.fecha + 'T' + (b.hora||'00:00'));
+    return db - da;
+  });
+
+  const headers = ['Código','Fecha','Hora','Ruta / Código','Cuartel / Área','Responsable','Nombre Responsable','Descripción','Estado','Respuesta Supervisor','Sugerencia Admin','Resolución Final'];
+  const rows = sorted.map(c => [
+    c.codigo, c.fecha, c.hora, c.ruta, c.cuartel,
+    c.responsable||'', c.nombreResponsable||'',
+    c.descripcion, c.estado,
+    c.respuestaUsuario||'',
+    c.sugerenciaAdmin||'',
+    c.respuesta||''
+  ]);
+
+  let csv = headers.join(',') + '\n';
+  rows.forEach(r => {
+    csv += r.map(v => '"' + String(v||'').replace(/"/g,'""') + '"').join(',') + '\n';
+  });
+
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const nombre = state.user.name.replace(/ /g,'_');
+  a.download = 'Mis_Casos_' + nombre + '_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Descargando tus registros...');
+}
+
+function exportExcel() {
+  const data = state.cases;
+  if (data.length === 0) { showToast('No hay datos para exportar', true); return; }
+
+  const headers = ['Fecha','Hora','Supervisor','Sector','Ruta','Código','Cuartel','Descripción','Estado','Respuesta Admin','Fecha Respuesta'];
+  const rows = data.map(c => [c.fecha, c.hora, c.supervisor, c.sector, c.ruta, c.codigo, c.cuartel, `"${c.descripcion.replace(/"/g,'""')}"`, c.estado, `"${(c.respuesta||'').replace(/"/g,'""')}"`, c.fechaRespuesta||'']);
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `incidencias_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📊 Exportando Excel...');
+}
+
+// ══════════════════════════════════════════════
+//  LOGOUT
+// ══════════════════════════════════════════════
+function logout() {
+  state.user = null;
+  state.screenHistory = ['screen-login'];
+  // Reset navbar
+  document.getElementById('navbar').classList.remove('visible');
+  document.getElementById('navbar').innerHTML = `
+    <button class="nav-btn active" id="nav-home" onclick="goNav('dashboard')">
+      <span class="icon">🏠</span>Inicio
+    </button>
+    <button class="nav-btn" id="nav-casos" onclick="goNav('mis-casos')">
+      <span class="icon">📋</span>Mis Casos
+    </button>
+    <button class="nav-btn" id="nav-nuevo" onclick="goNav('form')">
+      <span class="icon">➕</span>Nuevo
+    </button>
+  `;
+  // Re-attach form nav listener
+  document.getElementById('nav-nuevo').addEventListener('click', openForm);
+  // Reset login form
+  document.getElementById('supervisor-select').value = '';
+  document.getElementById('sector-badge').classList.remove('visible');
+  document.getElementById('admin-login-form').style.display = 'none';
+  document.getElementById('admin-pass').value = '';
+  showScreen('login');
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+function showToast(msg, error = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (error ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ══════════════════════════════════════════════
+//  INTERCEPT NAV FOR FORM
+// ══════════════════════════════════════════════
+document.getElementById('nav-nuevo').addEventListener('click', () => {
+  openForm();
+});
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+loadData();
+</script>
+</body>
+</html>
